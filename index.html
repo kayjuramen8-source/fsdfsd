@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduNur — Ta'lim Platformasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F3E9;--cream-dark:#EDE8D8;--green-light:#C8E6C9;--green-mid:#81C784;--green-main:#4CAF50;--green-deep:#2E7D32;--green-soft:#E8F5E9;--text-dark:#1B3A1C;--text-mid:#3E6B40;--text-light:#7aab7c;--gold:#D4A847;--red:#E53935;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);min-height:100vh;overflow-x:hidden;}
+
+/* PAGE SYSTEM */
+.page{display:none;}
+.page.active{display:block;min-height:100vh;}
+#home.active,#teacher-dash.active,#student-dash.active{display:flex;flex-direction:column;}
+#register.active,#login-page.active{display:flex;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.anim{animation:fadeUp .35s ease both;}
+
+/* BLOBS */
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;}
+@keyframes f1{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
+@keyframes f2{0%,100%{transform:translateY(0)}50%{transform:translateY(22px)}}
+
+/* NAV */
+.top-nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:24px 60px;}
+.logo{font-family:'Playfair Display',serif;font-size:26px;color:var(--green-deep);letter-spacing:-.5px;cursor:pointer;}
+.logo span{color:var(--gold);}
+.nav-tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--text-light);border:1px solid var(--green-mid);padding:6px 16px;border-radius:20px;background:rgba(200,230,201,.3);}
+.nav-user{display:flex;align-items:center;gap:10px;}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;}
+.nav-name{font-size:13px;color:var(--text-mid);font-weight:500;}
+.btn-logout{padding:7px 16px;border:1px solid #ddd;background:none;border-radius:20px;font-size:12px;color:var(--text-mid);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-logout:hover{background:#fff0f0;border-color:var(--red);color:var(--red);}
+
+/* HOME HERO */
+#home{position:relative;overflow:hidden;background:var(--cream);}
+#home::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 2px 2px,rgba(76,175,80,.07) 1px,transparent 0);background-size:32px 32px;pointer-events:none;}
+.hero{position:relative;z-index:5;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 40px 60px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(200,230,201,.5);border:1px solid var(--green-mid);padding:8px 20px;border-radius:30px;font-size:13px;color:var(--green-deep);margin-bottom:28px;}
+.hero-badge::before{content:'🌿';font-size:14px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,70px);color:var(--text-dark);line-height:1.1;max-width:700px;margin-bottom:16px;}
+.hero h1 em{color:var(--green-main);font-style:italic;}
+.hero p{font-size:16px;color:var(--text-mid);max-width:480px;line-height:1.7;margin-bottom:48px;font-weight:300;}
+.role-buttons{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.role-btn{position:relative;display:flex;flex-direction:column;align-items:center;width:200px;padding:30px 24px 26px;border-radius:24px;cursor:pointer;border:none;transition:transform .25s,box-shadow .25s;overflow:hidden;}
+.role-btn:hover{transform:translateY(-6px);}
+.btn-teacher{background:var(--green-deep);box-shadow:0 8px 30px rgba(46,125,50,.25);}
+.btn-teacher:hover{box-shadow:0 16px 40px rgba(46,125,50,.35);}
+.btn-student{background:var(--cream-dark);border:2px solid var(--green-mid);box-shadow:0 8px 30px rgba(0,0,0,.06);}
+.btn-student:hover{background:#e8e0c8;}
+.role-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;}
+.btn-teacher .role-icon{background:rgba(255,255,255,.12);}
+.btn-student .role-icon{background:rgba(76,175,80,.12);}
+.role-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;margin-bottom:5px;}
+.btn-teacher .role-title{color:#fff;}
+.btn-student .role-title{color:var(--text-dark);}
+.role-desc{font-size:12px;font-weight:300;line-height:1.5;}
+.btn-teacher .role-desc{color:rgba(255,255,255,.65);}
+.btn-student .role-desc{color:var(--text-mid);}
+.role-arrow{position:absolute;bottom:14px;right:18px;font-size:16px;transition:transform .2s;}
+.btn-teacher .role-arrow{color:rgba(255,255,255,.5);}
+.btn-student .role-arrow{color:var(--text-light);}
+.role-btn:hover .role-arrow{transform:translate(3px,-3px);}
+.home-stats{position:relative;z-index:5;display:flex;justify-content:center;gap:48px;padding:0 40px 50px;}
+.stat{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--green-deep);display:block;}
+.stat-lbl{font-size:12px;color:var(--text-light);}
+.stat-div{width:1px;background:var(--green-light);}
+
+/* AUTH PAGES */
+#register,#login-page{min-height:100vh;align-items:stretch;}
+.auth-left{width:42%;background:var(--green-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 50px;position:relative;overflow:hidden;flex-shrink:0;}
+.auth-left::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:28px 28px;}
+.auth-blob{position:absolute;border-radius:50%;filter:blur(50px);}
+.auth-blob-1{width:300px;height:300px;background:rgba(129,199,132,.2);top:-80px;right:-60px;}
+.auth-blob-2{width:250px;height:250px;background:rgba(255,255,255,.06);bottom:-60px;left:-40px;}
+.auth-left-in{position:relative;z-index:2;text-align:center;}
+.auth-icon{width:100px;height:100px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:48px;margin:0 auto 24px;}
+.auth-left h2{font-family:'Playfair Display',serif;font-size:30px;color:#fff;margin-bottom:10px;}
+.auth-left p{font-size:14px;color:rgba(255,255,255,.55);line-height:1.7;max-width:280px;}
+.auth-dots{display:flex;gap:8px;justify-content:center;margin-top:36px;}
+.auth-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);}
+.auth-dot.active{background:var(--green-mid);width:24px;border-radius:4px;}
+.auth-right{flex:1;background:var(--cream);display:flex;flex-direction:column;justify-content:center;padding:60px 70px;position:relative;}
+.auth-right::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,230,201,.2),transparent 60%);pointer-events:none;}
+.back-btn{position:absolute;top:28px;left:28px;display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--green-light);padding:8px 16px;border-radius:20px;font-size:13px;color:var(--text-mid);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.back-btn:hover{background:var(--green-soft);border-color:var(--green-mid);}
+.auth-form{position:relative;z-index:2;max-width:380px;}
+.auth-tag{display:inline-block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green-main);font-weight:600;margin-bottom:10px;}
+.auth-form h3{font-family:'Playfair Display',serif;font-size:32px;color:var(--text-dark);line-height:1.15;margin-bottom:6px;}
+.auth-form .sub{font-size:14px;color:var(--text-light);margin-bottom:36px;font-weight:300;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-mid);font-weight:500;margin-bottom:7px;}
+.field-wrap{position:relative;}
+.fi{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;opacity:.5;}
+.field input,.field select{width:100%;padding:13px 14px 13px 42px;border:1.5px solid var(--cream-dark);border-radius:13px;background:#fff;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text-dark);transition:border-color .2s,box-shadow .2s;outline:none;appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--green-main);box-shadow:0 0 0 4px rgba(76,175,80,.1);}
+.field input::placeholder{color:#bbb;font-weight:300;}
+.field input.error{border-color:var(--red);}
+.field-error{font-size:12px;color:var(--red);margin-top:5px;display:none;}
+.field-error.show{display:block;}
+.submit-btn{width:100%;margin-top:10px;padding:15px;background:var(--green-deep);border:none;border-radius:13px;font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:#fff;cursor:pointer;transition:all .25s;box-shadow:0 6px 24px rgba(46,125,50,.25);}
+.submit-btn:hover{background:#1B5E20;transform:translateY(-2px);}
+.submit-btn:disabled{background:#ccc;cursor:not-allowed;transform:none;}
+.auth-switch{margin-top:20px;text-align:center;font-size:13px;color:var(--text-light);}
+.auth-switch a{color:var(--green-main);text-decoration:none;font-weight:500;cursor:pointer;}
+.auth-switch a:hover{text-decoration:underline;}
+.form-msg{padding:12px 16px;border-radius:12px;font-size:13px;margin-bottom:16px;display:none;}
+.form-msg.error{background:#fff0f0;color:var(--red);border:1px solid #ffcdd2;display:block;}
+.form-msg.success{background:var(--green-soft);color:var(--green-deep);border:1px solid var(--green-light);display:block;}
+
+/* DASHBOARD SHARED */
+.dash-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:#fff;border-bottom:1px solid var(--cream-dark);position:sticky;top:0;z-index:50;}
+.dash-banner{padding:28px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden;background:var(--green-deep);}
+.dash-banner::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:24px 24px;}
+.banner-text{position:relative;z-index:2;}
+.banner-label{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;}
+.banner-title{font-family:'Playfair Display',serif;font-size:24px;color:#fff;margin-bottom:3px;}
+.banner-sub{font-size:13px;color:rgba(255,255,255,.5);}
+.banner-stats{display:flex;align-items:center;gap:16px;position:relative;z-index:2;flex-wrap:wrap;}
+.bstat{text-align:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 16px;min-width:70px;}
+.bstat-n{font-family:'Playfair Display',serif;font-size:22px;color:#fff;display:block;}
+.bstat-l{font-size:10px;color:rgba(255,255,255,.5);}
+.dash-tabs{display:flex;gap:4px;padding:12px 32px 0;background:#fff;border-bottom:2px solid var(--cream-dark);overflow-x:auto;}
+.dtab{padding:10px 18px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-light);cursor:pointer;border-radius:10px 10px 0 0;transition:all .2s;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px;}
+.dtab:hover{background:var(--green-soft);color:var(--text-mid);}
+.dtab.active{color:var(--green-deep);border-bottom-color:var(--green-main);background:var(--green-soft);}
+.dash-body{padding:28px 32px;flex:1;}
+.panel{display:none;animation:fadeUp .3s ease both;}
+.panel.active{display:block;}
+.panel-hd{margin-bottom:20px;}
+.panel-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text-dark);margin-bottom:3px;}
+.panel-sub{font-size:13px;color:var(--text-light);}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--cream-dark);border-radius:16px;padding:18px 20px;}
+.card+.card{margin-top:12px;}
+.card-sm{background:#fff;border:1px solid var(--cream-dark);border-radius:14px;padding:12px 16px;}
+.row{display:flex;align-items:center;gap:12px;}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--green-soft);color:var(--green-deep);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex-shrink:0;}
+.badge-green{font-size:11px;padding:4px 12px;border-radius:20px;background:var(--green-soft);color:var(--green-deep);font-weight:500;}
+.badge-gold{font-size:11px;padding:4px 12px;border-radius:20px;background:#FFF8E1;color:#E65100;font-weight:500;}
+.badge-red{font-size:11px;padding:4px 12px;border-radius:20px;background:#fff0f0;color:var(--red);font-weight:500;}
+.lbl-here{background:#E8F5E9;color:#2E7D32;font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;min-width:70px;text-align:center;}
+.lbl-abs{background:#FFF3E0;color:#E65100;font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;min-width:70px;text-align:center;}
+.tog{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-s{position:absolute;cursor:pointer;inset:0;background:var(--cream-dark);border-radius:24px;transition:.3s;}
+.tog-s::before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.tog input:checked+.tog-s{background:var(--green-main);}
+.tog input:checked+.tog-s::before{transform:translateX(20px);}
+.btn-ok{padding:7px 14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .2s;background:var(--green-soft);color:var(--green-deep);}
+.btn-ok:hover{background:var(--green-light);}
+.btn-ok:disabled{opacity:.4;cursor:not-allowed;}
+.btn-no{padding:7px 14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .2s;background:#FFF3F3;color:#C62828;}
+.btn-no:hover{background:#FFCDD2;}
+.btn-no:disabled{opacity:.4;cursor:not-allowed;}
+.num-input{width:72px;padding:8px;border:1.5px solid var(--cream-dark);border-radius:10px;font-size:14px;color:var(--text-dark);background:#fff;outline:none;text-align:center;font-family:'DM Sans',sans-serif;}
+.num-input:focus{border-color:var(--green-main);}
+
+/* STUDENT PANELS */
+.stu-hero-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.shn{font-family:'Playfair Display',serif;font-size:20px;color:#fff;line-height:1;}
+.shl{font-size:10px;color:rgba(255,255,255,.5);margin-top:2px;}
+.prog-bar-wrap{background:var(--cream-dark);border-radius:20px;height:8px;overflow:hidden;margin:8px 0;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--green-main),var(--green-mid));border-radius:20px;transition:width .5s;}
+.chip{background:var(--green-soft);color:var(--green-deep);font-size:12px;padding:5px 12px;border-radius:20px;font-weight:500;display:inline-block;}
+.filter-btn{padding:7px 16px;border:1.5px solid var(--cream-dark);background:#fff;border-radius:20px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-mid);cursor:pointer;transition:all .2s;}
+.filter-btn:hover{border-color:var(--green-mid);background:var(--green-soft);}
+.filter-btn.active{border-color:var(--green-main);background:var(--green-soft);color:var(--green-deep);font-weight:500;}
+.course-card{background:#fff;border:1px solid var(--cream-dark);border-radius:16px;overflow:hidden;transition:box-shadow .2s;}
+.course-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.08);}
+.ctag{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:8px;}
+.tag-it{background:#E3F2FD;color:#1565C0;}
+.tag-robot{background:#F3E5F5;color:#6A1B9A;}
+.tag-3d{background:#FFF8E1;color:#E65100;}
+.game-card{background:#fff;border:1px solid var(--cream-dark);border-radius:16px;padding:18px 16px;cursor:pointer;transition:all .2s;text-align:center;}
+.game-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.08);}
+.post-card{background:#fff;border:1px solid var(--cream-dark);border-radius:16px;padding:16px 18px;}
+.post-actions{display:flex;gap:8px;margin-top:10px;}
+.post-btn{background:none;border:1px solid var(--cream-dark);border-radius:20px;padding:5px 14px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text-mid);cursor:pointer;transition:all .2s;}
+.post-btn:hover{background:var(--green-soft);border-color:var(--green-mid);color:var(--green-deep);}
+.shop-item{background:#fff;border:1px solid var(--cream-dark);border-radius:16px;padding:18px 16px;text-align:center;transition:all .2s;}
+.shop-item:hover{box-shadow:0 6px 20px rgba(0,0,0,.07);transform:translateY(-3px);}
+.shop-buy{width:100%;padding:9px;background:var(--green-deep);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s;}
+.shop-buy:hover{background:#1B5E20;}
+.shop-buy:disabled{background:var(--cream-dark);color:var(--text-light);cursor:not-allowed;}
+
+/* ADMIN TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:10px 14px;background:var(--green-soft);color:var(--green-deep);font-weight:600;font-size:12px;letter-spacing:.5px;text-transform:uppercase;}
+.tbl th:first-child{border-radius:10px 0 0 10px;}
+.tbl th:last-child{border-radius:0 10px 10px 0;}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--cream-dark);color:var(--text-dark);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:#fafaf8;}
+.role-pill{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.pill-teacher{background:#E3F2FD;color:#1565C0;}
+.pill-student{background:var(--green-soft);color:var(--green-deep);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;z-index:100;background:rgba(27,58,28,.8);align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-bg.show{display:flex;}
+.modal{background:var(--cream);border-radius:24px;padding:44px 40px;text-align:center;max-width:380px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.modal-emoji{font-size:52px;margin-bottom:16px;display:block;}
+.modal h4{font-family:'Playfair Display',serif;font-size:24px;color:var(--text-dark);margin-bottom:8px;}
+.modal p{font-size:14px;color:var(--text-mid);line-height:1.6;margin-bottom:24px;}
+.modal-ok{background:var(--green-main);color:#fff;border:none;border-radius:12px;padding:13px 36px;font-size:15px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:background .2s;}
+.modal-ok:hover{background:var(--green-deep);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text-dark);color:#fff;padding:11px 22px;border-radius:30px;font-size:14px;z-index:300;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.toast-ok{background:var(--green-deep);}
+.toast.toast-err{background:#c62828;}
+
+@media(max-width:768px){
+  .top-nav{padding:16px 20px;}
+  .hero{padding:20px 20px 50px;}
+  .home-stats{gap:20px;padding:0 20px 40px;}
+  #register.active,#login-page.active{flex-direction:column;}
+  .auth-left{width:100%;min-height:240px;padding:40px 24px;}
+  .auth-right{padding:40px 24px;}
+  .dash-nav,.dash-banner,.dash-tabs,.dash-body{padding-left:16px;padding-right:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== HOME ======== -->
+<div class="page active" id="home">
+  <div class="blob" style="width:500px;height:500px;background:var(--green-light);top:-120px;right:-80px;animation:f1 8s ease-in-out infinite"></div>
+  <div class="blob" style="width:350px;height:350px;background:var(--cream-dark);bottom:50px;left:-80px;animation:f2 10s ease-in-out infinite"></div>
+  <div class="top-nav">
+    <div class="logo">It<span>Markazi</span></div>
+    <div class="nav-tag">Ta'lim Platformasi</div>
+  </div>
+  <div class="hero">
+    <div class="hero-badge">Bilimga yo'l — siz bilan boshlanadi</div>
+    <h1>O'qish va <em>o'rgatish</em><br>yangi avlod usulida</h1>
+    <p>Zamonaviy platform orqali o'qituvchilar va o'quvchilar bilan birlashing. Bilim ulashing, rivojlaning, erishiring.</p>
+    <div class="role-buttons">
+      <button class="role-btn btn-teacher" onclick="openAuth('teacher','register')">
+        <div class="role-icon">👩‍🏫</div>
+        <div class="role-title">O'qituvchi</div>
+        <div class="role-desc">Dars bering, talabalaringizni kuzating</div>
+        <span class="role-arrow">↗</span>
+      </button>
+      <button class="role-btn btn-student" onclick="openAuth('student','register')">
+        <div class="role-icon">🎓</div>
+        <div class="role-title">O'quvchi</div>
+        <div class="role-desc">O'rganing, o'sing, natijaga erishing</div>
+        <span class="role-arrow">↗</span>
+      </button>
+    </div>
+    <p style="margin-top:20px;margin-bottom:0;font-size:13px">Hisobingiz bormi? 
+      <a onclick="openAuth('teacher','login')" style="color:var(--green-main);cursor:pointer;font-weight:500;text-decoration:none">Kirish →</a>
+    </p>
+  </div>
+  <div class="home-stats">
+    <div class="stat"><span class="stat-num" id="hs-teachers">0</span><span class="stat-lbl">O'qituvchi</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num" id="hs-students">0</span><span class="stat-lbl">O'quvchi</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num">320+</span><span class="stat-lbl">Kurs</span></div>
+  </div>
+</div>
+
+<!-- ======== REGISTER ======== -->
+<div class="page" id="register">
+  <div class="auth-left" id="reg-left">
+    <div class="auth-blob auth-blob-1"></div>
+    <div class="auth-blob auth-blob-2"></div>
+    <div class="auth-left-in">
+      <div class="auth-icon" id="reg-icon">👩‍🏫</div>
+      <h2 id="reg-title">O'qituvchi</h2>
+      <p id="reg-desc">Bilimlaringizni ulashing va yangi avlod ta'limiga hissa qo'shing.</p>
+      <div class="auth-dots"><div class="auth-dot active"></div><div class="auth-dot"></div><div class="auth-dot"></div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <button class="back-btn" onclick="goHome()">← Orqaga</button>
+    <div class="auth-form">
+      <span class="auth-tag" id="reg-tag">O'qituvchi ro'yxati</span>
+      <h3>Ro'yxatdan<br>o'tish</h3>
+      <p class="sub">Ma'lumotlaringizni to'liq kiriting</p>
+      <div class="form-msg" id="reg-msg"></div>
+      <div class="field">
+        <label>To'liq ism</label>
+        <div class="field-wrap">
+          <span class="fi">✦</span>
+          <input type="text" id="reg-name" placeholder="Ism va familiyangiz" required>
+        </div>
+        <div class="field-error" id="err-reg-name">Ism kamida 3 ta harf bo'lishi kerak</div>
+      </div>
+      <div class="field">
+        <label>ID raqam</label>
+        <div class="field-wrap">
+          <span class="fi">#</span>
+          <input type="text" id="reg-id" placeholder="Masalan: TCH-001 yoki STU-101" required>
+        </div>
+        <div class="field-error" id="err-reg-id">ID raqam allaqachon ishlatilgan yoki noto'g'ri</div>
+      </div>
+      <div class="field">
+        <label>Parol</label>
+        <div class="field-wrap">
+          <span class="fi">🔒</span>
+          <input type="password" id="reg-pass" placeholder="Kamida 6 ta belgi" required>
+        </div>
+        <div class="field-error" id="err-reg-pass">Parol kamida 6 ta belgi bo'lishi kerak</div>
+      </div>
+      <button class="submit-btn" onclick="doRegister()">Ro'yxatdan o'tish</button>
+      <p class="auth-switch">Hisobingiz bormi? <a onclick="switchToLogin()">Kirish</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ======== LOGIN ======== -->
+<div class="page" id="login-page">
+  <div class="auth-left">
+    <div class="auth-blob auth-blob-1"></div>
+    <div class="auth-blob auth-blob-2"></div>
+    <div class="auth-left-in">
+      <div class="auth-icon">🔑</div>
+      <h2>Xush kelibsiz!</h2>
+      <p>ID raqamingiz va parolingiz bilan platformaga kiring.</p>
+      <div class="auth-dots"><div class="auth-dot active"></div><div class="auth-dot"></div><div class="auth-dot"></div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <button class="back-btn" onclick="goHome()">← Orqaga</button>
+    <div class="auth-form">
+      <span class="auth-tag">Tizimga kirish</span>
+      <h3>Kirish</h3>
+      <p class="sub">Hisobingiz ma'lumotlarini kiriting</p>
+      <div class="form-msg" id="login-msg"></div>
+      <div class="field">
+        <label>ID raqam</label>
+        <div class="field-wrap">
+          <span class="fi">#</span>
+          <input type="text" id="login-id" placeholder="Sizning ID raqamingiz">
+        </div>
+        <div class="field-error" id="err-login-id">ID raqamni kiriting</div>
+      </div>
+      <div class="field">
+        <label>Parol</label>
+        <div class="field-wrap">
+          <span class="fi">🔒</span>
+          <input type="password" id="login-pass" placeholder="Parolingiz">
+        </div>
+        <div class="field-error" id="err-login-pass">Parolni kiriting</div>
+      </div>
+      <button class="submit-btn" onclick="doLogin()">Kirish</button>
+      <p class="auth-switch">Hisobingiz yo'qmi? <a onclick="switchToRegister()">Ro'yxatdan o'tish</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ======== TEACHER DASHBOARD ======== -->
+<div class="page" id="teacher-dash">
+  <div class="dash-nav">
+    <div class="logo">Edu<span>Nur</span></div>
+    <div class="nav-user">
+      <div class="nav-avatar" id="t-nav-av">U</div>
+      <div>
+        <div class="nav-name" id="t-nav-name">Ustoz</div>
+        <div style="font-size:11px;color:var(--text-light)">O'qituvchi</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Chiqish</button>
+    </div>
+  </div>
+  <div class="dash-banner">
+    <div class="banner-text">
+      <div class="banner-label">Xush kelibsiz, Ustoz</div>
+      <div class="banner-title" id="t-banner-name">Bugungi dars kuni 🌿</div>
+      <div class="banner-sub">ID: <span id="t-banner-id">—</span> · Sinflaringizni boshqaring</div>
+    </div>
+    <div class="banner-stats">
+      <div class="bstat"><span class="bstat-n">3</span><span class="bstat-l">Dars</span></div>
+      <div class="bstat"><span class="bstat-n" id="t-stu-count">0</span><span class="bstat-l">O'quvchi</span></div>
+      <div class="bstat"><span class="bstat-n">4</span><span class="bstat-l">Uy ishi</span></div>
+    </div>
+  </div>
+  <div class="dash-tabs">
+    <button class="dtab active" id="tt-classes"    onclick="tTab('classes')">📅 Dars jadvali</button>
+    <button class="dtab"        id="tt-attendance" onclick="tTab('attendance')">✅ Davomat</button>
+    <button class="dtab"        id="tt-grades"     onclick="tTab('grades')">⭐ Baholash</button>
+    <button class="dtab"        id="tt-homework"   onclick="tTab('homework')">📚 Uy vazifasi</button>
+    <button class="dtab"        id="tt-students"   onclick="tTab('students')">👥 O'quvchilar</button>
+  </div>
+  <div class="dash-body">
+    <!-- Dars jadvali -->
+    <div class="panel active" id="tp-classes">
+      <div class="panel-hd"><div class="panel-title">Mening sinflarim</div><div class="panel-sub">Bugungi faol darslar</div></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card row"><div style="width:10px;height:10px;border-radius:50%;background:var(--green-main);flex-shrink:0"></div><div style="flex:1"><div style="font-weight:500;font-size:15px;color:var(--text-dark)">9-A sinf — Matematika</div><div style="font-size:12px;color:var(--text-light);margin-top:3px">⏰ 08:00–09:30 &nbsp;|&nbsp; 🚪 201-xona &nbsp;|&nbsp; 👥 28 o'quvchi</div></div><span class="badge-green">Faol</span></div>
+        <div class="card row"><div style="width:10px;height:10px;border-radius:50%;background:var(--green-main);flex-shrink:0"></div><div style="flex:1"><div style="font-weight:500;font-size:15px;color:var(--text-dark)">10-B sinf — Fizika</div><div style="font-size:12px;color:var(--text-light);margin-top:3px">⏰ 10:00–11:30 &nbsp;|&nbsp; 🚪 Lab-3 &nbsp;|&nbsp; 👥 24 o'quvchi</div></div><span class="badge-green">Faol</span></div>
+        <div class="card row"><div style="width:10px;height:10px;border-radius:50%;background:var(--green-main);flex-shrink:0"></div><div style="flex:1"><div style="font-weight:500;font-size:15px;color:var(--text-dark)">8-C sinf — Informatika</div><div style="font-size:12px;color:var(--text-light);margin-top:3px">⏰ 13:00–14:30 &nbsp;|&nbsp; 🚪 Kompyuter xona &nbsp;|&nbsp; 👥 22 o'quvchi</div></div><span class="badge-green">Faol</span></div>
+      </div>
+    </div>
+    <!-- Davomat -->
+    <div class="panel" id="tp-attendance">
+      <div class="panel-hd"><div class="panel-title">Davomat tekshiruvi</div><div class="panel-sub">"Keldi" belgilash — o'quvchining streakini oshiradi</div></div>
+      <div id="att-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <!-- Baholash -->
+    <div class="panel" id="tp-grades">
+      <div class="panel-hd"><div class="panel-title">Ballar va tangalar</div><div class="panel-sub">Ball > 80 bo'lsa — Space Shopga avtomatik +5 🪙 tanga</div></div>
+      <div id="grade-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <!-- Uy vazifasi -->
+    <div class="panel" id="tp-homework">
+      <div class="panel-hd"><div class="panel-title">Uy vazifasi tekshiruvi</div><div class="panel-sub">Talabalar yuborgan topshiriqlar</div></div>
+      <div id="hw-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <!-- O'quvchilar ro'yxati -->
+    <div class="panel" id="tp-students">
+      <div class="panel-hd"><div class="panel-title">Barcha ro'yxatdan o'tgan o'quvchilar</div><div class="panel-sub">Platformadagi hamma o'quvchilar</div></div>
+      <div class="card" style="overflow-x:auto">
+        <table class="tbl" id="students-tbl">
+          <thead><tr><th>#</th><th>Ism</th><th>ID raqam</th><th>Tanga 🪙</th><th>Streak 🔥</th><th>Daraja ⭐</th><th>Ro'yxat sanasi</th></tr></thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STUDENT DASHBOARD ======== -->
+<div class="page" id="student-dash">
+  <div class="dash-nav">
+    <div class="logo">Edu<span>Nur</span></div>
+    <div class="nav-user">
+      <div class="nav-avatar" style="background:#D4A847" id="s-nav-av">A</div>
+      <div>
+        <div class="nav-name" id="s-nav-name">O'quvchi</div>
+        <div style="font-size:11px;color:var(--text-light)">O'quvchi</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Chiqish</button>
+    </div>
+  </div>
+  <div class="dash-banner">
+    <div class="banner-text">
+      <div class="banner-label">Salom, O'quvchi!</div>
+      <div class="banner-title" id="s-banner-name">Bugun ham o'rganamiz 🌱</div>
+      <div class="banner-sub">ID: <span id="s-banner-id">—</span> · Bilim — eng yaxshi sarmoya</div>
+    </div>
+    <div class="banner-stats">
+      <div class="stu-hero-card"><span style="font-size:20px">🔥</span><div><div class="shn" id="s-streak">0</div><div class="shl">Streak</div></div></div>
+      <div class="stu-hero-card"><span style="font-size:20px">🪙</span><div><div class="shn" id="s-coins">0</div><div class="shl">Tanga</div></div></div>
+      <div class="stu-hero-card"><span style="font-size:20px">⭐</span><div><div class="shn" id="s-level">1</div><div class="shl">Daraja</div></div></div>
+    </div>
+  </div>
+  <div class="dash-tabs">
+    <button class="dtab active" id="st-home"    onclick="sTab('home')">🏠 Asosiy</button>
+    <button class="dtab"        id="st-courses" onclick="sTab('courses')">📖 O'quv zonasi</button>
+    <button class="dtab"        id="st-play"    onclick="sTab('play')">🎮 O'yna va o'rgan</button>
+    <button class="dtab"        id="st-social"  onclick="sTab('social')">💬 Ijtimoiy markaz</button>
+    <button class="dtab"        id="st-shop"    onclick="sTab('shop')">🛒 Space Shop</button>
+  </div>
+  <div class="dash-body">
+    <!-- Asosiy -->
+    <div class="panel active" id="sp-home">
+      <div class="panel-hd"><div class="panel-title">Asosiy markaz</div><div class="panel-sub">Dars taraqqiyoti, e'lonlar va kunlik maqsad</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card">
+          <div style="font-size:12px;font-weight:500;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">📹 Oxirgi dars</div>
+          <div style="background:var(--green-deep);border-radius:12px;height:100px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:10px" onclick="toast('▶ Video ijro etilmoqda...','ok')">
+            <div style="width:42px;height:42px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px">▶</div>
+          </div>
+          <div style="font-weight:500;font-size:14px;color:var(--text-dark)">Algebra — 5-dars</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:3px">Ustoz Azimov A. • 45 daqiqa</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;font-weight:500;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">🔔 E'lonlar</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;padding:8px;background:var(--cream);border-radius:10px"><span>📢</span><div><div style="font-size:13px;color:var(--text-dark);font-weight:500">Ertaga olimpiada</div><div style="font-size:11px;color:var(--text-light)">Bugun 14:00</div></div></div>
+            <div style="display:flex;gap:8px;padding:8px;background:var(--cream);border-radius:10px"><span>🎉</span><div><div style="font-size:13px;color:var(--text-dark);font-weight:500">Yangi kurs: AI asoslari</div><div style="font-size:11px;color:var(--text-light)">Kecha</div></div></div>
+            <div style="display:flex;gap:8px;padding:8px;background:var(--cream);border-radius:10px"><span>⚠️</span><div><div style="font-size:13px;color:var(--text-dark);font-weight:500">Dushanba — dam olish</div><div style="font-size:11px;color:var(--text-light)">3 kun oldin</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:12px;font-weight:500;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px">📊 Kunlik maqsad</div>
+        <div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--text-mid)">Taraqqiyot</span><span style="color:var(--green-deep);font-weight:500" id="s-prog-pct">0%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-bar" id="s-prog-bar" style="width:0%"></div></div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <span class="chip" id="s-chip-streak">🔥 Streak: 0 kun</span>
+            <span class="chip" id="s-chip-coins">🪙 Tangalar: 0</span>
+            <span class="chip" id="s-chip-level">⭐ Daraja: 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- O'quv zonasi -->
+    <div class="panel" id="sp-courses">
+      <div class="panel-hd"><div class="panel-title">O'quv zonasi</div><div class="panel-sub">Yo'nalish bo'yicha kurslar, kod muharriri bilan</div></div>
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="filter-btn active" onclick="filterC(this,'all')">Barchasi</button>
+        <button class="filter-btn" onclick="filterC(this,'it')">💻 IT</button>
+        <button class="filter-btn" onclick="filterC(this,'robot')">🤖 Robototexnika</button>
+        <button class="filter-btn" onclick="filterC(this,'3d')">🎨 3D Dizayn</button>
+      </div>
+      <div id="course-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px"></div>
+      <div id="code-box" style="display:none;margin-top:24px">
+        <div class="panel-hd" style="margin-bottom:12px"><div class="panel-title" style="font-size:18px">💻 Kod muharriri</div></div>
+        <div style="background:#1B3A1C;border-radius:16px;overflow:hidden">
+          <div style="padding:10px 16px;background:#0d2e0e;display:flex;align-items:center;gap:8px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#E53935"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#D4A847"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#4CAF50"></div>
+            <span style="font-size:12px;color:rgba(255,255,255,.4);margin-left:8px">main.py</span>
+          </div>
+          <textarea id="code-area" style="width:100%;height:150px;background:transparent;border:none;outline:none;padding:16px;font-family:'Courier New',monospace;font-size:13px;color:#A5D6A7;resize:none;line-height:1.6" spellcheck="false">print("Salom, Dunyo!")
+
+def hello(name):
+    return f"Xush kelibsiz, {name}!"
+
+print(hello("EduNur"))</textarea>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn-ok" onclick="runCode()">▶ Ishga tushirish</button>
+          <button class="btn-ok" style="background:#FFF8E1;color:#E65100" onclick="submitCode()">📤 Topshirish</button>
+        </div>
+        <div id="code-output" style="display:none;margin-top:10px;background:#0d2e0e;border-radius:10px;padding:12px 16px;font-family:'Courier New',monospace;font-size:13px;color:#A5D6A7;white-space:pre-wrap"></div>
+      </div>
+      <div id="upload-box" style="display:none;margin-top:16px">
+        <div class="card" style="border:2px dashed var(--green-mid);text-align:center;padding:28px;cursor:pointer" onclick="uploadHW()">
+          <div style="font-size:32px;margin-bottom:8px">📎</div>
+          <div style="font-weight:500;color:var(--text-dark);font-size:14px">Uy vazifasi faylini yuklang</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px">ZIP, PDF, PY, DOCX qabul qilinadi</div>
+        </div>
+      </div>
+    </div>
+    <!-- O'yna va o'rgan -->
+    <div class="panel" id="sp-play">
+      <div class="panel-hd"><div class="panel-title">O'yna va o'rgan</div><div class="panel-sub">Ta'limiy o'yinlar va resurslar kutubxonasi</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:24px">
+        <div class="game-card" onclick="playGame('Code Quest',10)"><div style="font-size:36px;margin-bottom:10px">🎮</div><div style="font-weight:500;font-size:15px;color:var(--text-dark);margin-bottom:4px">Code Quest</div><div style="font-size:12px;color:var(--text-light);margin-bottom:10px">Dasturlash o'yini</div><span class="badge-gold">+10 🪙</span></div>
+        <div class="game-card" onclick="playGame('Math Duel',8)"><div style="font-size:36px;margin-bottom:10px">🧠</div><div style="font-weight:500;font-size:15px;color:var(--text-dark);margin-bottom:4px">Math Duel</div><div style="font-size:12px;color:var(--text-light);margin-bottom:10px">Raqobat o'yini</div><span class="badge-gold">+8 🪙</span></div>
+        <div class="game-card" onclick="playGame('Robot Builder',15)"><div style="font-size:36px;margin-bottom:10px">🤖</div><div style="font-weight:500;font-size:15px;color:var(--text-dark);margin-bottom:4px">Robot Builder</div><div style="font-size:12px;color:var(--text-light);margin-bottom:10px">Virtual robot yarating</div><span class="badge-gold">+15 🪙</span></div>
+        <div class="game-card" onclick="playGame('GeoExplorer',6)"><div style="font-size:36px;margin-bottom:10px">🌍</div><div style="font-weight:500;font-size:15px;color:var(--text-dark);margin-bottom:4px">GeoExplorer</div><div style="font-size:12px;color:var(--text-light);margin-bottom:10px">Dunyo bo'ylab sayohat</div><span class="badge-gold">+6 🪙</span></div>
+      </div>
+      <div class="panel-hd" style="margin-bottom:12px"><div class="panel-title" style="font-size:18px">📚 Resurslar</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--cream-dark);border-radius:12px;padding:12px 16px;cursor:pointer;transition:background .2s" onmouseover="this.style.background='var(--green-soft)'" onmouseout="this.style.background='#fff'" onclick="toast('📄 Algebra formulalar yuklandi','ok')">📄 Algebra formulalar to'plami <span class="badge-green" style="font-size:10px">PDF</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--cream-dark);border-radius:12px;padding:12px 16px;cursor:pointer;transition:background .2s" onmouseover="this.style.background='var(--green-soft)'" onmouseout="this.style.background='#fff'" onclick="toast('🎥 Python video ochildi','ok')">🎥 Python — asoslar video kursi <span class="badge-green" style="font-size:10px">VIDEO</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--cream-dark);border-radius:12px;padding:12px 16px;cursor:pointer;transition:background .2s" onmouseover="this.style.background='var(--green-soft)'" onmouseout="this.style.background='#fff'" onclick="toast('🔗 Tinkercad ochildi','ok')">🔗 Robototexnika — Tinkercad <span class="badge-green" style="font-size:10px">LINK</span></div>
+      </div>
+    </div>
+    <!-- Ijtimoiy markaz -->
+    <div class="panel" id="sp-social">
+      <div class="panel-hd"><div class="panel-title">Ijtimoiy markaz</div><div class="panel-sub">"Qarang, nima qildim!" — post ulashing</div></div>
+      <div class="card" style="margin-bottom:20px">
+        <textarea id="post-text" placeholder="Bugun nima o'rgandingiz? Ulashing... 🌱" style="width:100%;border:1.5px solid var(--cream-dark);border-radius:12px;padding:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text-dark);background:#fff;outline:none;resize:none;height:80px" onfocus="this.style.borderColor='var(--green-main)'" onblur="this.style.borderColor='var(--cream-dark)'"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-ok" onclick="addPost()">📢 Post qilish</button>
+          <button class="filter-btn" onclick="toast('📷 Rasm biriktirildi!','ok')">📷 Rasm</button>
+        </div>
+      </div>
+      <div id="social-feed" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+    <!-- Space Shop -->
+    <div class="panel" id="sp-shop">
+      <div class="panel-hd"><div class="panel-title">🛒 Space Shop</div><div class="panel-sub">Tangalaringizga buyumlar sotib oling</div></div>
+      <div style="background:var(--green-soft);border:1px solid var(--green-light);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <span style="font-size:28px">🪙</span>
+        <div><div style="font-size:12px;color:var(--text-light)">Sizning tangalaringiz</div><div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--green-deep)" id="shop-coins">0</div></div>
+      </div>
+      <div id="shop-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <span class="modal-emoji" id="m-emoji">🎉</span>
+    <h4 id="m-title">Tabriklaymiz!</h4>
+    <p id="m-msg">Muvaffaqiyatli!</p>
+    <button class="modal-ok" id="m-btn" onclick="modalOk()">Boshlash ↗</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================
+//  DATABASE (localStorage)
+// =============================================
+var DB = {
+  get: function(k){ try{ return JSON.parse(localStorage.getItem('edunur_'+k)||'null'); }catch(e){return null;} },
+  set: function(k,v){ localStorage.setItem('edunur_'+k, JSON.stringify(v)); },
+
+  getUsers: function(){ return this.get('users') || []; },
+  saveUsers: function(u){ this.set('users', u); },
+
+  getUserByID: function(id){
+    return this.getUsers().find(function(u){ return u.studentId.toLowerCase()===id.toLowerCase(); });
+  },
+
+  registerUser: function(name, studentId, password, role){
+    var users = this.getUsers();
+    if(users.find(function(u){ return u.studentId.toLowerCase()===studentId.toLowerCase(); })){
+      return {ok:false, msg:"Bu ID raqam allaqachon ro'yxatdan o'tgan!"};
+    }
+    var user = {
+      id: Date.now(),
+      name: name,
+      studentId: studentId,
+      password: btoa(password), // simple encoding
+      role: role,
+      coins: 0,
+      streak: 0,
+      level: 1,
+      progress: 0,
+      purchases: [],
+      attendance: {},
+      registeredAt: new Date().toLocaleDateString('uz-UZ')
+    };
+    users.push(user);
+    this.saveUsers(users);
+    return {ok:true, user:user};
+  },
+
+  loginUser: function(studentId, password){
+    var user = this.getUserByID(studentId);
+    if(!user) return {ok:false, msg:"Bunday ID raqam topilmadi!"};
+    if(user.password !== btoa(password)) return {ok:false, msg:"Parol noto'g'ri!"};
+    return {ok:true, user:user};
+  },
+
+  updateUser: function(id, data){
+    var users = this.getUsers();
+    var i = users.findIndex(function(u){ return u.id===id; });
+    if(i>=0){ Object.assign(users[i], data); this.saveUsers(users); return users[i]; }
+    return null;
+  },
+
+  getStudents: function(){
+    return this.getUsers().filter(function(u){ return u.role==='student'; });
+  },
+
+  getPosts: function(){ return this.get('posts') || [
+    {id:1, name:'Malika Y.', userId:0, text:"Bugun birinchi Python dasturimni yozdim! 🐍", likes:5, likedBy:[], time:"2 soat oldin"},
+    {id:2, name:'Jasur T.',  userId:0, text:"Robot qurishni boshladim — juda qiziq! 🤖",   likes:8, likedBy:[], time:"4 soat oldin"},
+  ]; },
+  savePosts: function(p){ this.set('posts', p); },
+
+  getHomeworks: function(){ return this.get('homeworks') || [
+    {id:1, name:'Aziz K.',    task:'Algebra 3-mashq', file:'algebra3.py',  status:'pending'},
+    {id:2, name:'Malika Y.',  task:'Fizika hisoboti',  file:'fizika.pdf',   status:'pending'},
+    {id:3, name:'Jasur T.',   task:'Python loyiha',    file:'project.zip',  status:'pending'},
+  ]; },
+  saveHomeworks: function(h){ this.set('homeworks', h); },
+
+  getCurrentUser: function(){ return this.get('currentUser'); },
+  setCurrentUser: function(u){ this.set('currentUser', u); },
+  clearCurrentUser: function(){ localStorage.removeItem('edunur_currentUser'); }
+};
+
+// =============================================
+//  CURRENT USER
+// =============================================
+var CU = null; // current user object
+
+// =============================================
+//  PAGE NAVIGATION
+// =============================================
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var el = document.getElementById(id);
+  if(el){ el.classList.add('active'); window.scrollTo(0,0); }
+}
+
+function goHome(){
+  updateHomeStats();
+  showPage('home');
+}
+
+function updateHomeStats(){
+  var users = DB.getUsers();
+  document.getElementById('hs-teachers').textContent = users.filter(function(u){return u.role==='teacher';}).length;
+  document.getElementById('hs-students').textContent = users.filter(function(u){return u.role==='student';}).length;
+}
+
+// =============================================
+//  AUTH
+// =============================================
+var authRole = 'teacher';
+
+function openAuth(role, mode){
+  authRole = role;
+  if(mode==='register'){
+    setRegisterRole(role);
+    showPage('register');
+  } else {
+    showPage('login-page');
+  }
+}
+
+function setRegisterRole(role){
+  if(role==='teacher'){
+    document.getElementById('reg-icon').textContent='👩‍🏫';
+    document.getElementById('reg-title').textContent="O'qituvchi";
+    document.getElementById('reg-desc').textContent="Bilimlaringizni ulashing va yangi avlod ta'limiga hissa qo'shing.";
+    document.getElementById('reg-tag').textContent="O'qituvchi ro'yxati";
+  } else {
+    document.getElementById('reg-icon').textContent='🎓';
+    document.getElementById('reg-title').textContent="O'quvchi";
+    document.getElementById('reg-desc').textContent="O'rganish sayohatingizni boshlang va maqsadlaringizga erishing.";
+    document.getElementById('reg-tag').textContent="O'quvchi ro'yxati";
+  }
+}
+
+function switchToLogin(){ showPage('login-page'); }
+function switchToRegister(){ setRegisterRole(authRole); showPage('register'); }
+
+function clearErrors(){
+  document.querySelectorAll('.field-error').forEach(function(e){ e.classList.remove('show'); });
+  document.querySelectorAll('.field input').forEach(function(i){ i.classList.remove('error'); });
+}
+
+function showErr(fieldId, errId){
+  var f=document.getElementById(fieldId);
+  if(f) f.classList.add('error');
+  var e=document.getElementById(errId);
+  if(e) e.classList.add('show');
+}
+
+function doRegister(){
+  clearErrors();
+  document.getElementById('reg-msg').className='form-msg';
+  document.getElementById('reg-msg').style.display='none';
+
+  var name = document.getElementById('reg-name').value.trim();
+  var id   = document.getElementById('reg-id').value.trim();
+  var pass = document.getElementById('reg-pass').value;
+  var ok = true;
+
+  if(name.length < 3){ showErr('reg-name','err-reg-name'); ok=false; }
+  if(id.length < 3){ showErr('reg-id','err-reg-id'); ok=false; }
+  if(pass.length < 6){ showErr('reg-pass','err-reg-pass'); ok=false; }
+  if(!ok) return;
+
+  var btn = document.querySelector('#register .submit-btn');
+  btn.disabled=true; btn.textContent='Yuklanmoqda...';
+
+  setTimeout(function(){
+    var result = DB.registerUser(name, id, pass, authRole);
+    btn.disabled=false; btn.textContent="Ro'yxatdan o'tish";
+
+    if(!result.ok){
+      var msg = document.getElementById('reg-msg');
+      msg.className='form-msg error'; msg.textContent=result.msg; msg.style.display='block';
+      showErr('reg-id','err-reg-id');
+      document.getElementById('err-reg-id').textContent=result.msg;
+      return;
+    }
+
+    // success
+    CU = result.user;
+    DB.setCurrentUser(CU);
+    showModal(
+      authRole==='teacher'?'🏆':'🌟',
+      'Tabriklaymiz!',
+      "Salom, " + name + "! Platformaga xush kelibsiz.",
+      function(){ openDashboard(); }
+    );
+  }, 600);
+}
+
+function doLogin(){
+  clearErrors();
+  document.getElementById('login-msg').className='form-msg';
+  document.getElementById('login-msg').style.display='none';
+
+  var id   = document.getElementById('login-id').value.trim();
+  var pass = document.getElementById('login-pass').value;
+  var ok = true;
+
+  if(!id){ showErr('login-id','err-login-id'); ok=false; }
+  if(!pass){ showErr('login-pass','err-login-pass'); ok=false; }
+  if(!ok) return;
+
+  var btn = document.querySelector('#login-page .submit-btn');
+  btn.disabled=true; btn.textContent='Tekshirilmoqda...';
+
+  setTimeout(function(){
+    var result = DB.loginUser(id, pass);
+    btn.disabled=false; btn.textContent='Kirish';
+
+    if(!result.ok){
+      var msg = document.getElementById('login-msg');
+      msg.className='form-msg error'; msg.textContent=result.msg; msg.style.display='block';
+      return;
+    }
+
+    CU = result.user;
+    authRole = CU.role;
+    DB.setCurrentUser(CU);
+    openDashboard();
+  }, 500);
+}
+
+function doLogout(){
+  CU = null;
+  DB.clearCurrentUser();
+  goHome();
+}
+
+// =============================================
+//  OPEN DASHBOARD
+// =============================================
+function openDashboard(){
+  if(!CU) return;
+  if(CU.role==='teacher'){
+    document.getElementById('t-nav-av').textContent = CU.name.charAt(0).toUpperCase();
+    document.getElementById('t-nav-name').textContent = CU.name;
+    document.getElementById('t-banner-name').textContent = CU.name + ' 🌿';
+    document.getElementById('t-banner-id').textContent = CU.studentId;
+    document.getElementById('t-stu-count').textContent = DB.getStudents().length;
+    renderTeacherPanels();
+    showPage('teacher-dash');
+  } else {
+    document.getElementById('s-nav-av').textContent = CU.name.charAt(0).toUpperCase();
+    document.getElementById('s-nav-name').textContent = CU.name;
+    document.getElementById('s-banner-name').textContent = CU.name + ' 🌱';
+    document.getElementById('s-banner-id').textContent = CU.studentId;
+    updateStudentBanner();
+    renderStudentPanels();
+    showPage('student-dash');
+  }
+}
+
+// =============================================
+//  TEACHER TABS
+// =============================================
+function tTab(tab){
+  document.querySelectorAll('.dtab[id^="tt-"]').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('#teacher-dash .panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('tt-'+tab).classList.add('active');
+  document.getElementById('tp-'+tab).classList.add('active');
+}
+
+function renderTeacherPanels(){
+  renderAttendance();
+  renderGrades();
+  renderHomework();
+  renderStudentsTable();
+}
+
+var tStudentsCache = null;
+function getTStudents(){
+  if(!tStudentsCache){
+    tStudentsCache = [
+      {name:'Aziz Karimov',    streak:5,  present:true,  dbId:null},
+      {name:'Malika Yusupova', streak:12, present:false, dbId:null},
+      {name:'Jasur Toshmatov', streak:3,  present:true,  dbId:null},
+      {name:'Nodira Hasanova', streak:8,  present:false, dbId:null},
+      {name:'Sardor Ergashev', streak:1,  present:true,  dbId:null},
+      {name:'Zulfiya Rahimova',streak:20, present:true,  dbId:null},
+    ];
+    // Merge real students from DB
+    var realStudents = DB.getStudents();
+    realStudents.forEach(function(s){
+      tStudentsCache.push({name:s.name, streak:s.streak||0, present:false, dbId:s.id});
+    });
+  }
+  return tStudentsCache;
+}
+
+function renderAttendance(){
+  var st = getTStudents();
+  document.getElementById('att-list').innerHTML = st.map(function(s,i){
+    return '<div class="card-sm row"><div class="avatar">'+s.name.charAt(0)+'</div>'+
+    '<div style="flex:1"><div style="font-weight:500;font-size:14px;color:var(--text-dark)">'+s.name+'</div>'+
+    '<div style="font-size:12px;color:var(--text-light)">🔥 '+s.streak+' kunlik streak</div></div>'+
+    '<label class="tog"><input type="checkbox"'+(s.present?' checked':'')+' onchange="toggleAtt('+i+',this.checked)"><span class="tog-s"></span></label>'+
+    '<span class="'+(s.present?'lbl-here':'lbl-abs')+'" id="albl-'+i+'">'+(s.present?'Keldi':'Kelmadi')+'</span></div>';
+  }).join('');
+}
+
+function toggleAtt(i,val){
+  var st = getTStudents();
+  st[i].present = val;
+  var l = document.getElementById('albl-'+i);
+  l.textContent = val?'Keldi':'Kelmadi';
+  l.className = val?'lbl-here':'lbl-abs';
+  if(val){
+    st[i].streak++;
+    // Update real user if exists
+    if(st[i].dbId){
+      var u = DB.getUserByID(''); 
+      var users = DB.getUsers();
+      var u2 = users.find(function(u){ return u.id===st[i].dbId; });
+      if(u2){ DB.updateUser(st[i].dbId, {streak: (u2.streak||0)+1}); }
+    }
+    toast('🔥 '+st[i].name+' — streak +1!','ok');
+  }
+}
+
+function renderGrades(){
+  var st = getTStudents();
+  document.getElementById('grade-list').innerHTML = st.map(function(s,i){
+    return '<div class="card-sm row"><div class="avatar">'+s.name.charAt(0)+'</div>'+
+    '<div style="flex:1;font-weight:500;font-size:14px;color:var(--text-dark)">'+s.name+'</div>'+
+    '<input type="number" class="num-input" min="1" max="100" placeholder="Ball" id="sc-'+i+'" onchange="checkScore('+i+',this.value)">'+
+    '<span id="sbadge-'+i+'" style="min-width:90px;text-align:center;font-size:11px"></span></div>';
+  }).join('');
+}
+
+function checkScore(i,val){
+  var v = parseInt(val);
+  var b = document.getElementById('sbadge-'+i);
+  var st = getTStudents();
+  if(v > 80){
+    b.innerHTML='<span class="badge-gold">+5 🪙</span>';
+    toast('🪙 '+st[i].name+' — +5 tanga!','ok');
+    // Update real user coins
+    if(st[i].dbId){
+      var users = DB.getUsers();
+      var u = users.find(function(u){ return u.id===st[i].dbId; });
+      if(u){ DB.updateUser(st[i].dbId, {coins:(u.coins||0)+5}); }
+    }
+  } else { b.innerHTML=''; }
+}
+
+function renderHomework(){
+  var hws = DB.getHomeworks();
+  document.getElementById('hw-list').innerHTML = hws.map(function(h,i){
+    if(h.status!=='pending'){
+      return '<div class="card-sm row" style="opacity:.55"><div class="avatar">'+h.name.charAt(0)+'</div>'+
+      '<div style="flex:1"><div style="font-weight:500;font-size:14px;color:var(--text-dark)">'+h.name+'</div>'+
+      '<div style="font-size:12px;color:var(--text-light)">📎 '+h.file+' — '+h.task+'</div></div>'+
+      '<span class="'+(h.status==='approved'?'lbl-here':'lbl-abs')+'">'+(h.status==='approved'?'✓ Tasdiqlandi':'✗ Rad etildi')+'</span></div>';
+    }
+    return '<div class="card-sm row" id="hw-'+i+'"><div class="avatar">'+h.name.charAt(0)+'</div>'+
+    '<div style="flex:1"><div style="font-weight:500;font-size:14px;color:var(--text-dark)">'+h.name+'</div>'+
+    '<div style="font-size:12px;color:var(--text-light);margin-top:2px">📎 '+h.file+' — '+h.task+'</div></div>'+
+    '<button class="btn-ok" onclick="hwAct('+i+',\'ok\')">✓ Tasdiqlash</button>'+
+    '<button class="btn-no" onclick="hwAct('+i+',\'no\')">✗ Rad</button></div>';
+  }).join('');
+}
+
+function hwAct(i, act){
+  var hws = DB.getHomeworks();
+  hws[i].status = act==='ok' ? 'approved' : 'rejected';
+  DB.saveHomeworks(hws);
+  renderHomework();
+  toast(act==='ok'?'✅ Tasdiqlandi':'❌ Rad etildi', act==='ok'?'ok':'err');
+}
+
+function renderStudentsTable(){
+  var st = DB.getStudents();
+  document.getElementById('t-stu-count').textContent = st.length;
+  if(st.length===0){
+    document.getElementById('students-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-light);padding:24px">Hali ro\'yxatdan o\'tgan o\'quvchi yo\'q</td></tr>';
+    return;
+  }
+  document.getElementById('students-tbody').innerHTML = st.map(function(s,i){
+    return '<tr>'+
+    '<td style="color:var(--text-light)">'+(i+1)+'</td>'+
+    '<td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:32px;height:32px;font-size:13px">'+s.name.charAt(0)+'</div><span style="font-weight:500">'+s.name+'</span></div></td>'+
+    '<td><code style="background:var(--cream);padding:3px 8px;border-radius:6px;font-size:12px">'+s.studentId+'</code></td>'+
+    '<td>'+s.coins+'</td>'+
+    '<td>'+s.streak+'</td>'+
+    '<td>'+s.level+'</td>'+
+    '<td style="color:var(--text-light)">'+s.registeredAt+'</td>'+
+    '</tr>';
+  }).join('');
+}
+
+// =============================================
+//  STUDENT TABS
+// =============================================
+function sTab(tab){
+  document.querySelectorAll('.dtab[id^="st-"]').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('#student-dash .panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('st-'+tab).classList.add('active');
+  document.getElementById('sp-'+tab).classList.add('active');
+}
+
+function updateStudentBanner(){
+  if(!CU) return;
+  document.getElementById('s-streak').textContent = CU.streak||0;
+  document.getElementById('s-coins').textContent  = CU.coins||0;
+  document.getElementById('s-level').textContent  = CU.level||1;
+  document.getElementById('shop-coins').textContent = CU.coins||0;
+  var prog = Math.min(100, (CU.progress||0));
+  document.getElementById('s-prog-pct').textContent = prog+'%';
+  document.getElementById('s-prog-bar').style.width = prog+'%';
+  document.getElementById('s-chip-streak').textContent = '🔥 Streak: '+(CU.streak||0)+' kun';
+  document.getElementById('s-chip-coins').textContent  = '🪙 Tangalar: '+(CU.coins||0);
+  document.getElementById('s-chip-level').textContent  = '⭐ Daraja: '+(CU.level||1);
+}
+
+function renderStudentPanels(){
+  filterC(document.querySelector('.filter-btn'),'all');
+  renderPosts();
+  renderShop();
+  updateStudentBanner();
+}
+
+// Courses
+var cData=[
+  {tag:'it',    emoji:'💻', name:"Python asoslari",       l:12, p:65},
+  {tag:'it',    emoji:'🌐', name:"Web dizayn — HTML/CSS", l:8,  p:30},
+  {tag:'robot', emoji:'🤖', name:"Arduino robotlar",      l:10, p:80},
+  {tag:'robot', emoji:'⚙️', name:"Mexatronika",           l:6,  p:15},
+  {tag:'3d',    emoji:'🎨', name:"Blender 3D modellash",  l:9,  p:50},
+  {tag:'3d',    emoji:'🖨️', name:"3D bosib chiqarish",   l:5,  p:0},
+];
+var cColors={it:'#E3F2FD',robot:'#F3E5F5','3d':'#FFF8E1'};
+var cNames={it:'IT',robot:'Robototexnika','3d':'3D'};
+var cCls={it:'tag-it',robot:'tag-robot','3d':'tag-3d'};
+
+function filterC(btn,tag){
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  var list = tag==='all' ? cData : cData.filter(function(c){return c.tag===tag;});
+  document.getElementById('course-list').innerHTML = list.map(function(c){
+    return '<div class="course-card">'+
+    '<div style="height:85px;display:flex;align-items:center;justify-content:center;font-size:38px;background:'+cColors[c.tag]+'">'+c.emoji+'</div>'+
+    '<div style="padding:14px 16px">'+
+    '<span class="ctag '+cCls[c.tag]+'">'+cNames[c.tag]+'</span>'+
+    '<div style="font-weight:500;font-size:14px;color:var(--text-dark);margin-bottom:4px">'+c.name+'</div>'+
+    '<div style="font-size:12px;color:var(--text-light);margin-bottom:10px">'+c.l+' ta dars</div>'+
+    '<div class="prog-bar-wrap"><div class="prog-bar" style="width:'+c.p+'%"></div></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">'+
+    '<span style="font-size:11px;color:var(--text-light)">'+c.p+'%</span>'+
+    '<button class="btn-ok" style="padding:5px 12px;font-size:12px" onclick="toast(\'📖 '+c.name+' ochilmoqda...\',\'ok\')">Davom →</button>'+
+    '</div></div></div>';
+  }).join('');
+  var showIT = (tag==='it'||tag==='all');
+  document.getElementById('code-box').style.display    = showIT?'block':'none';
+  document.getElementById('upload-box').style.display  = showIT?'block':'none';
+}
+
+function runCode(){
+  var code = document.getElementById('code-area').value;
+  var out = document.getElementById('code-output');
+  out.style.display='block';
+  // Simple simulation
+  var lines = code.split('\n');
+  var result = [];
+  lines.forEach(function(line){
+    line = line.trim();
+    if(line.startsWith('print(')){
+      var m = line.match(/print\(["'`](.+?)["'`]\)/);
+      if(m) result.push(m[1]);
+      else result.push('[chiqish]');
+    }
+  });
+  out.textContent = result.length ? result.join('\n') : '# Kod bajarildi (chiqish yo\'q)';
+  toast('▶ Kod ishga tushirildi!','ok');
+  earnCoins(2, 'Kod yozish');
+}
+
+function submitCode(){
+  var hws = DB.getHomeworks();
+  hws.push({id:Date.now(), name:CU.name, task:'Kod topshiriq', file:'code.py', status:'pending'});
+  DB.saveHomeworks(hws);
+  toast('📤 Kod o\'qituvchiga yuborildi!','ok');
+  earnCoins(5, 'Uy vazifasi topshirish');
+}
+
+function uploadHW(){
+  var hws = DB.getHomeworks();
+  hws.push({id:Date.now(), name:CU.name, task:'Fayl topshiriq', file:'homework.zip', status:'pending'});
+  DB.saveHomeworks(hws);
+  toast('📎 Fayl yuklandi va yuborildi!','ok');
+  earnCoins(5, 'Uy vazifasi topshirish');
+}
+
+function playGame(name, reward){
+  showModal('🎮', name+' o\'yini!', 'Tabriklaymiz! O\'yin muvaffaqiyatli o\'ynaldingiz! +'+reward+' 🪙 tanga oldingiz!', function(){
+    earnCoins(reward, name+' o\'yini');
+  });
+}
+
+// Posts
+function renderPosts(){
+  var posts = DB.getPosts();
+  document.getElementById('social-feed').innerHTML = posts.map(function(p,i){
+    var liked = CU && p.likedBy && p.likedBy.indexOf(CU.id)>=0;
+    return '<div class="post-card">'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
+    '<div class="avatar" style="background:var(--green-soft);color:var(--green-deep)">'+p.name.charAt(0)+'</div>'+
+    '<div><div style="font-weight:500;font-size:14px;color:var(--text-dark)">'+p.name+'</div>'+
+    '<div style="font-size:11px;color:var(--text-light)">'+p.time+'</div></div></div>'+
+    '<div style="font-size:14px;color:var(--text-mid);line-height:1.6">'+p.text+'</div>'+
+    '<div class="post-actions">'+
+    '<button class="post-btn" style="'+(liked?'background:var(--green-soft);color:var(--green-deep)':'')+'" onclick="likePost('+i+',this)">'+
+    '❤️ '+p.likes+(liked?' · Yoqdi':'')+'</button>'+
+    '<button class="post-btn" onclick="toast(\'💬 Izoh ochildi...\',\'ok\')">💬 Izoh</button>'+
+    '<button class="post-btn" onclick="toast(\'🔧 Yordam bergani rozi!\',\'ok\')">🔧 Yordam</button>'+
+    '</div></div>';
+  }).join('');
+}
+
+function likePost(i,btn){
+  var posts = DB.getPosts();
+  if(!posts[i].likedBy) posts[i].likedBy=[];
+  var idx = posts[i].likedBy.indexOf(CU.id);
+  if(idx>=0){
+    posts[i].likedBy.splice(idx,1);
+    posts[i].likes--;
+  } else {
+    posts[i].likedBy.push(CU.id);
+    posts[i].likes++;
+  }
+  DB.savePosts(posts);
+  renderPosts();
+}
+
+function addPost(){
+  var txt = document.getElementById('post-text').value.trim();
+  if(!txt){ toast('✏️ Biror narsa yozing!','err'); return; }
+  var posts = DB.getPosts();
+  posts.unshift({id:Date.now(), name:CU.name, userId:CU.id, text:txt, likes:0, likedBy:[], time:"Hozir"});
+  DB.savePosts(posts);
+  document.getElementById('post-text').value='';
+  renderPosts();
+  toast('📢 Post ulashildi!','ok');
+  earnCoins(1, 'Post ulashish');
+}
+
+// Shop
+var shopData=[
+  {emoji:'🎯', name:"Maxsus Stiker",   price:20},
+  {emoji:'👕', name:"EduNur Futbolka", price:50},
+  {emoji:'🚀', name:"Daraja+1",        price:30, levelUp:true},
+  {emoji:'💎', name:"Diamond Frame",   price:40},
+  {emoji:'🎮', name:"Bonus O'yin",     price:15},
+  {emoji:'📚', name:"Maxsus Kurs",     price:60},
+];
+
+function renderShop(){
+  if(!CU) return;
+  document.getElementById('shop-coins').textContent = CU.coins||0;
+  document.getElementById('shop-list').innerHTML = shopData.map(function(item,i){
+    var bought = CU.purchases && CU.purchases.indexOf(i)>=0;
+    var can = (CU.coins||0) >= item.price && !bought;
+    return '<div class="shop-item">'+
+    '<div style="font-size:38px;margin-bottom:10px">'+item.emoji+'</div>'+
+    '<div style="font-weight:500;font-size:14px;color:var(--text-dark);margin-bottom:4px">'+item.name+'</div>'+
+    '<div style="font-size:13px;color:#E65100;font-weight:500;margin-bottom:12px">🪙 '+item.price+'</div>'+
+    '<button class="shop-buy" '+(can?'':'disabled')+' onclick="buyItem('+i+')">'+
+    (bought?'✓ Sotib olindi':(can?'Sotib olish':'Yetarli emas'))+
+    '</button></div>';
+  }).join('');
+}
+
+function buyItem(i){
+  if(!CU || (CU.coins||0) < shopData[i].price) return;
+  if(CU.purchases && CU.purchases.indexOf(i)>=0){ toast('Bu buyum allaqachon sotib olingan!','err'); return; }
+  var newCoins = (CU.coins||0) - shopData[i].price;
+  var purchases = (CU.purchases||[]).concat([i]);
+  var updates = {coins: newCoins, purchases: purchases};
+  if(shopData[i].levelUp){ updates.level = (CU.level||1)+1; }
+  CU = DB.updateUser(CU.id, updates);
+  DB.setCurrentUser(CU);
+  renderShop();
+  updateStudentBanner();
+  toast('🎉 '+shopData[i].name+' sotib olindi! -'+shopData[i].price+' 🪙','ok');
+}
+
+// Earn coins helper
+function earnCoins(amount, reason){
+  if(!CU || CU.role!=='student') return;
+  var newCoins = (CU.coins||0) + amount;
+  var newProg  = Math.min(100, (CU.progress||0) + Math.floor(amount*1.5));
+  var newLevel = Math.floor(newProg/25) + 1;
+  CU = DB.updateUser(CU.id, {coins:newCoins, progress:newProg, level:newLevel});
+  DB.setCurrentUser(CU);
+  renderShop();
+  updateStudentBanner();
+  toast('+'+amount+' 🪙 tanga! ('+reason+')','ok');
+}
+
+// =============================================
+//  MODAL
+// =============================================
+var modalCallback = null;
+function showModal(emoji, title, msg, cb){
+  document.getElementById('m-emoji').textContent = emoji;
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-msg').textContent   = msg;
+  modalCallback = cb || null;
+  document.getElementById('modal').classList.add('show');
+}
+function modalOk(){
+  document.getElementById('modal').classList.remove('show');
+  if(modalCallback){ modalCallback(); modalCallback=null; }
+}
+
+// =============================================
+//  TOAST
+// =============================================
+var toastTimer = null;
+function toast(msg, type){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type==='ok'?' toast-ok':type==='err'?' toast-err':'');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+// =============================================
+//  INIT
+// =============================================
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter'){
+    var rp = document.getElementById('register');
+    var lp = document.getElementById('login-page');
+    if(rp.classList.contains('active')) doRegister();
+    if(lp.classList.contains('active')) doLogin();
+  }
+});
+
+(function init(){
+  // Check if user already logged in
+  var saved = DB.getCurrentUser();
+  if(saved){
+    // Refresh from DB
+    var fresh = DB.getUserByID(saved.studentId);
+    if(fresh){
+      CU = fresh;
+      authRole = CU.role;
+      openDashboard();
+      return;
+    }
+  }
+  updateHomeStats();
+})();
+</script>
+</body>
+</html>
